@@ -30,7 +30,10 @@
       --radius-sm: 12px;
     }
 
-    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       margin: 0;
@@ -46,7 +49,13 @@
       padding: 20px 14px 56px;
     }
 
-    .app { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
+    .app {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
     .header, .card-panel {
       background: rgba(255, 255, 255, 0.9);
@@ -70,8 +79,18 @@
       margin-bottom: 10px;
     }
 
-    h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
-    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
 
     .panel-title {
       margin: 0 0 12px;
@@ -108,7 +127,12 @@
       background: #fff;
     }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
 
     .chip {
       border: 1px solid var(--line);
@@ -166,11 +190,29 @@
       margin-bottom: 12px;
     }
 
-    .best-label { font-size: 11.5px; font-weight: 800; color: var(--mint-ink); }
-    .best-name { font-size: 18px; font-weight: 800; margin: 4px 0 5px; }
-    .best-desc { font-size: 13px; margin: 0; line-height: 1.45; }
+    .best-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--mint-ink);
+    }
 
-    .result-list, .my-card-list { display: flex; flex-direction: column; gap: 10px; }
+    .best-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 4px 0 5px;
+    }
+
+    .best-desc {
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .result-list, .my-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
     .result-item {
       border: 1px solid var(--line);
@@ -183,9 +225,22 @@
       background: #fff;
     }
 
-    .result-item.top { border-color: #9ed7c3; background: #f7fcfa; }
-    .result-title { font-size: 14px; font-weight: 700; margin: 0 0 3px; }
-    .result-sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .result-item.top {
+      border-color: #9ed7c3;
+      background: #f7fcfa;
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .result-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
 
     .rate-pill {
       flex-shrink: 0;
@@ -562,7 +617,11 @@
     }
 
     function saveCards() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+      } catch {
+        // Ignore storage quota or sandbox restrictions in preview frames
+      }
     }
 
     function renderRecommendation() {
@@ -657,7 +716,6 @@
       document.getElementById("backupStatus").textContent = msg;
     }
 
-    // 이벤트
     document.getElementById("myCardList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-delete-id]");
       if (!btn) return;
@@ -744,9 +802,21 @@
 
     document.getElementById("copyJsonBtn").addEventListener("click", async () => {
       const json = JSON.stringify(cards, null, 2);
-      document.getElementById("jsonIoArea").value = json;
+      const area = document.getElementById("jsonIoArea");
+      area.value = json;
       try {
-        await navigator.clipboard.writeText(json);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(json);
+          setBackupStatus("클립보드에 백업 JSON을 복사했어요.");
+          return;
+        }
+      } catch {
+        // Fallback below
+      }
+      try {
+        area.focus();
+        area.select();
+        document.execCommand("copy");
         setBackupStatus("클립보드에 백업 JSON을 복사했어요.");
       } catch {
         setBackupStatus("텍스트 박스에 JSON을 표시했어요. 직접 복사해 주세요.");
