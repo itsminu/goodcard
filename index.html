@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>파스텔 카드 혜택 비교기 v2</title>
+  <title>파스텔 카드 혜택 비교기 v4</title>
   <style>
     :root {
       --bg: #faf7f5;
@@ -243,7 +243,7 @@
 <body>
   <main class="app">
     <header class="header">
-      <div class="badge">✨ 파스텔 카드 비서 v2</div>
+      <div class="badge">✨ 파스텔 카드 비서 v4</div>
       <h1>어디서 결제할까요?</h1>
       <p class="subtitle">키워드 드롭다운·태그 선택과 우선순위 매칭으로 오탐 없이 카드를 비교해요.</p>
     </header>
@@ -252,7 +252,7 @@
     <section class="card-panel">
       <h2 class="panel-title">사용처 혜택 비교</h2>
       <div class="search-grid">
-        <input id="merchantInput" type="text" placeholder="예: 메가커피, 투썸, 올리브영" autocomplete="off" />
+        <input id="merchantInput" type="text" placeholder="예: 메가MGC커피, 투썸, 올리브영" autocomplete="off" />
         <select id="keywordSelect" aria-label="키워드 분류 선택">
           <option value="">키워드 선택</option>
           <option value="카페">카페</option>
@@ -286,32 +286,32 @@
       <form id="addCardForm" class="form-grid">
         <div class="form-two">
           <input id="cardName" type="text" placeholder="카드 이름" required />
-          <input id="cardIssuer" type="text" placeholder="카드사 (예: 신한, 현대)" required />
+          <input id="cardIssuer" type="text" placeholder="카드사 (예: 카카오뱅크, 롯데)" required />
         </div>
         <div class="form-two">
           <select id="cardTheme">
+            <option value="theme-lemon">파스텔 레몬</option>
             <option value="theme-lavender">파스텔 라벤더</option>
             <option value="theme-mint">파스텔 민트</option>
             <option value="theme-peach">파스텔 피치</option>
             <option value="theme-sky">파스텔 스카이</option>
             <option value="theme-rose">파스텔 로즈</option>
-            <option value="theme-lemon">파스텔 레몬</option>
           </select>
-          <input id="cardMinSpend" type="text" placeholder="전월실적 메모 (예: 30만원)" />
+          <input id="cardMinSpend" type="text" placeholder="전월실적 메모 (예: 실적없음)" />
         </div>
 
         <div class="chips" id="benefitTagInserter" style="margin-bottom: 0;">
-          <button class="chip" type="button" data-snippet="카페 20%">+ 카페 20%</button>
-          <button class="chip" type="button" data-snippet="편의점 10%">+ 편의점 10%</button>
-          <button class="chip" type="button" data-snippet="대중교통 15%">+ 교통 15%</button>
-          <button class="chip" type="button" data-snippet="CJ계열 10%">+ CJ계열 10%</button>
-          <button class="chip" type="button" data-snippet="기본 0.5%">+ 기본 0.5%</button>
+          <button class="chip" type="button" data-snippet="GS25 5%">+ GS25 5%</button>
+          <button class="chip" type="button" data-snippet="메가MGC커피 5%">+ 메가MGC커피 5%</button>
+          <button class="chip" type="button" data-snippet="배달의민족 10%">+ 배민 10%</button>
+          <button class="chip" type="button" data-snippet="쿠팡 20%">+ 쿠팡 20%</button>
+          <button class="chip" type="button" data-snippet="모든 음식점 1.3%">+ 음식점 1.3%</button>
         </div>
 
         <textarea
           id="cardBenefits"
           rows="2"
-          placeholder="예: 카페 20%, 메가커피 25%, CJ계열 10%, 기본 0.5%"
+          placeholder="예: GS25 5%, 메가MGC커피 5%, 올리브영 5%"
           required
         ></textarea>
         <button class="btn btn-primary" type="submit">+ 나의 카드 추가하기</button>
@@ -342,48 +342,64 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "pastel_card_picker_v2";
+    const STORAGE_KEY = "pastel_card_picker_v4";
 
     const DEFAULT_CARDS = [
       {
-        id: "c1",
-        name: "카페라떼 플러스",
-        issuer: "신한",
-        theme: "theme-peach",
-        minSpend: "30만원",
-        benefitsText: "카페 20%, 메가커피 25%, 배달 10%, 기본 0.5%"
+        id: "kakao-the-check",
+        name: "카카오뱅크 더 체크 카드",
+        issuer: "카카오뱅크",
+        theme: "theme-lemon",
+        minSpend: "실적없음 · 월 2만원/일 1천원",
+        benefitsText: "GS25 5%, 메가MGC커피 5%, 빽다방 5%, 컴포즈커피 5%, 매머드커피 5%, 알뜰폰 5%, 네이버플러스 5%, 쿠팡와우멤버십 5%, 배민클럽 5%, 다이소 5%, 올리브영 5%"
       },
       {
-        id: "c2",
-        name: "민트 출퇴근 카드",
-        issuer: "KB국민",
+        id: "loca-365",
+        name: "로카 365 카드",
+        issuer: "롯데",
+        theme: "theme-rose",
+        minSpend: "전월실적 50만원",
+        benefitsText: "아파트관리비 10%, 도시가스비 10%, 전기료 10%, 이동통신 10%, 버스 10%, 지하철 10%, 생명보험 10%, 손해보험 10%, 학습지 10%, 배달의민족 10%, 요기요 10%, 쿠팡이츠 10%"
+      },
+      {
+        id: "mg-the-better",
+        name: "더나은 카드",
+        issuer: "새마을금고",
         theme: "theme-mint",
-        minSpend: "40만원",
-        benefitsText: "대중교통 15%, 편의점 10%, 주유 5%, 기본 0.5%"
+        minSpend: "실적 없음",
+        benefitsText: "네이버페이 20%, 카카오페이 20%, 페이코 20%, 쿠팡 20%, 무신사 20%, 지그재그 20%, W컨셉 20%, 에이블리 20%, 스타벅스 20%, 투썸플레이스 20%, 커피빈 20%, 메가커피 20%, 빽다방 20%, 컴포즈커피 20%"
       },
       {
-        id: "c3",
-        name: "라벤더 라이프핏",
-        issuer: "현대",
+        id: "shinhan-cube",
+        name: "큐브카드",
+        issuer: "신한",
+        theme: "theme-sky",
+        minSpend: "전월실적 30만원",
+        benefitsText: "11번가 5%, G마켓 5%, 옥션 5%, 인터파크 5%, Yes24 5%, 알라딘 5%, 롯데ON 5%, SSG닷컴 5%, 반디앤루이스 5%, GS SHOP 5%, 현대홈쇼핑 5%, 롯데홈쇼핑 5%, CJ온스타일 5%, NS농수산홈쇼핑 5%, 홈앤쇼핑 5%, 롯데마트 5%, 홈플러스 5%, 이마트 5%"
+      },
+      {
+        id: "woori-daol",
+        name: "다올카드",
+        issuer: "우리은행",
         theme: "theme-lavender",
-        minSpend: "30만원",
-        benefitsText: "CJ계열 15%, 쇼핑 12%, 마트 10%, 기본 1%"
+        minSpend: "실적없음",
+        benefitsText: "모든 음식점 1.3%, 제과점 1.3%, 편의점 1.3%, 수퍼마켓 1.3%, 이마트 에브리데이 1.3%, 롯데슈퍼 1.3%, 홈플러스 익스프레스 1.3%, GS SUPER 1.3%, 병의원 1.3%, 한의원 1.3%, 동물병원 1.3%, 약국 1.3%, 시내버스 1.3%, 지하철 1.3%, 택시 1.3%, 미용실 1.3%, 화장품 1.3%, 항공사 1.3%, 면세점 1.3%, 해외이용금액 1.3%"
       }
     ];
 
-    // 오탐 방지: 메가커피·투썸은 카페/커피에만 속하고 CJ계열과 분리
+    // 오탐 방지: 메가MGC커피·빽다방·컴포즈커피·매머드커피·투썸은 카페/커피에만 속하고 CJ계열과 분리
     const KEYWORD_GROUPS = {
-      카페: ["카페", "커피", "스타벅스", "메가커피", "투썸", "투썸플레이스", "컴포즈", "이디야", "베이커리"],
-      편의점: ["편의점", "cu", "gs25", "세븐일레븐", "이마트24"],
-      배달: ["배달", "배민", "배달의민족", "쿠팡이츠", "요기요"],
-      대중교통: ["대중교통", "교통", "지하철", "버스", "택시"],
-      쇼핑: ["쇼핑", "쿠팡", "네이버페이", "백화점", "무신사", "온라인"],
-      마트: ["마트", "이마트", "롯데마트", "홈플러스", "코스트코"],
+      카페: ["카페", "커피", "제과점", "스타벅스", "메가커피", "메가mgc커피", "빽다방", "컴포즈", "컴포즈커피", "매머드커피", "투썸", "투썸플레이스", "커피빈", "이디야"],
+      편의점: ["편의점", "gs25", "cu", "세븐일레븐", "이마트24", "gssuper"],
+      배달: ["배달", "배민", "배민클럽", "배달의민족", "쿠팡이츠", "요기요"],
+      대중교통: ["대중교통", "교통", "지하철", "시내버스", "버스", "택시", "알뜰폰", "이동통신"],
+      쇼핑: ["쇼핑", "다이소", "올리브영", "네이버플러스", "쿠팡와우멤버십", "쿠팡", "무신사", "지그재그", "w컨셉", "에이블리", "11번가", "g마켓", "옥션", "인터파크", "yes24", "알라딘", "롯데on", "ssg닷컴", "반디앤루이스", "화장품", "면세점", "네이버페이", "카카오페이", "페이코"],
+      마트: ["마트", "이마트", "롯데마트", "홈플러스", "코스트코", "수퍼마켓", "이마트에브리데이", "롯데슈퍼", "홈플러스익스프레스"],
       주유: ["주유", "주유소", "기름", "sk에너지", "gs칼텍스", "s-oil"],
-      CJ계열: ["cj계열", "cj", "cjone", "cj one", "뚜레쥬르", "빕스", "vips", "계절밥상", "올리브영"]
+      CJ계열: ["cj계열", "cj", "cjone", "cj one", "cj온스타일", "뚜레쥬르", "빕스", "vips", "계절밥상"]
     };
 
-    const SHORT_EXACT_TOKENS = new Set(["cj", "cu", "gs", "vips", "sk"]);
+    const SHORT_EXACT_TOKENS = new Set(["cj", "cu", "gs", "vips", "sk", "kt"]);
 
     let cards = loadCards();
 
@@ -403,7 +419,6 @@
       const rawText = inputText.trim();
       const qCompact = normalizeCompact(rawText);
 
-      // 1단계: 정확 브랜드/가맹점 일치 확인
       let exactBrand = "";
       const detectedGroups = new Set();
 
@@ -416,7 +431,7 @@
           const wCompact = normalizeCompact(w);
           if (qCompact && (qCompact === wCompact || (!SHORT_EXACT_TOKENS.has(wCompact) && wCompact.length > 2 && qCompact.includes(wCompact)))) {
             detectedGroups.add(group);
-            if (!["카페", "편의점", "배달", "대중교통", "쇼핑", "마트", "주유", "CJ계열", "교통"].includes(w)) {
+            if (!["카페", "편의점", "배달", "대중교통", "쇼핑", "마트", "주유", "CJ계열", "교통", "제과점", "수퍼마켓"].includes(w)) {
               exactBrand = w;
             }
           }
@@ -444,7 +459,6 @@
         .filter(Boolean);
     }
 
-    // 우선순위: 1) 정확 브랜드 -> 2) 카테고리 키워드 -> 3) 기본/전가맹점
     function scoreCard(card, resolved) {
       const benefits = parseBenefits(card.benefitsText);
       if (!resolved.displayLabel) {
@@ -457,7 +471,6 @@
       for (const b of benefits) {
         const isDefault = b.kwCompact.includes("기본") || b.kwCompact.includes("전가맹점");
 
-        // Tier 3: 정확 브랜드 매칭
         if (resolved.exactBrand && isKeywordMatch(resolved.exactBrand, b.kwCompact)) {
           if (3 > best.tier || (3 === best.tier && b.rate > best.rate)) {
             best = { tier: 3, rate: b.rate, reason: `브랜드 매칭 (${b.kw})` };
@@ -465,7 +478,6 @@
           continue;
         }
 
-        // Tier 2: 키워드 그룹 매칭
         const groupHit = resolved.groups.some((g) => {
           const words = KEYWORD_GROUPS[g] || [g];
           return isKeywordMatch(b.kwCompact, normalizeCompact(g)) || words.some((w) => isKeywordMatch(b.kwCompact, normalizeCompact(w)));
@@ -477,7 +489,6 @@
           continue;
         }
 
-        // Tier 1: 기본 혜택
         if (isDefault && 1 > best.tier) {
           best = { tier: 1, rate: b.rate, reason: `기본 혜택 (${b.kw})` };
         }
@@ -563,7 +574,7 @@
           (card) => `
             <article class="my-card ${escapeHtml(card.theme || "theme-lavender")}">
               <button class="delete-btn" type="button" aria-label="${escapeHtml(card.name)} 삭제" onclick="deleteCard('${card.id}')">×</button>
-              <div class="my-card-issuer">${escapeHtml(card.issuer)}${card.minSpend ? ` · 전월실적 ${escapeHtml(card.minSpend)}` : ""}</div>
+              <div class="my-card-issuer">${escapeHtml(card.issuer)}${card.minSpend ? ` · ${escapeHtml(card.minSpend)}` : ""}</div>
               <div class="my-card-name">${escapeHtml(card.name)}</div>
               <p class="my-card-benefits">${escapeHtml(card.benefitsText)}</p>
             </article>
@@ -591,7 +602,6 @@
       document.getElementById("backupStatus").textContent = msg;
     }
 
-    // 이벤트
     document.getElementById("merchantInput").addEventListener("input", renderRecommendation);
     document.getElementById("keywordSelect").addEventListener("change", (e) => {
       const kw = e.target.value;
