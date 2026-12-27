@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>파스텔 카드 혜택 비교기 v2</title>
+  <style>
+    :root {
+      --bg: #faf7f5;
+      --surface: #ffffff;
+      --surface-soft: #f5f0f6;
+      --ink: #2f2a33;
+      --muted: #766f7d;
+      --line: #ece5ee;
+      --accent: #b997d6;
+      --accent-ink: #472e5e;
+      --mint: #dff3ec;
+      --mint-ink: #1f5c4a;
+      --peach: #fce7dc;
+      --peach-ink: #7d4227;
+      --sky: #e2effc;
+      --sky-ink: #244f78;
+      --rose: #fae1ea;
+      --rose-ink: #7a2d49;
+      --lemon: #fcf4d6;
+      --lemon-ink: #6e5814;
+      --shadow: 0 12px 32px rgba(92, 74, 108, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, #f3e8ff 0%, transparent 45%),
+        radial-gradient(circle at 95% 15%, #dff3ec 0%, transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 56px;
+    }
+
+    .app { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
+
+    .header, .card-panel {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-ink);
+      background: var(--surface-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 124px 108px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: #fcfbfe;
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(185, 151, 214, 0.18);
+      background: #fff;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active, .chip:hover {
+      background: var(--surface-soft);
+      color: var(--accent-ink);
+      border-color: #d7c3ea;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #d8c3f0, #f6d5e3);
+      color: #3e2852;
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--accent-ink);
+      border: 1px solid #e1d3ee;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 8px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .best-banner {
+      border-radius: var(--radius-md);
+      padding: 15px;
+      background: linear-gradient(135deg, #efe6fa 0%, #dff3ec 100%);
+      border: 1px solid rgba(185, 151, 214, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .best-label { font-size: 11.5px; font-weight: 800; color: var(--mint-ink); }
+    .best-name { font-size: 18px; font-weight: 800; margin: 4px 0 5px; }
+    .best-desc { font-size: 13px; margin: 0; line-height: 1.45; }
+
+    .result-list, .my-card-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .result-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .result-item.top { border-color: #9ed7c3; background: #f7fcfa; }
+    .result-title { font-size: 14px; font-weight: 700; margin: 0 0 3px; }
+    .result-sub { font-size: 12px; color: var(--muted); margin: 0; }
+
+    .rate-pill {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--surface-soft);
+      color: var(--accent-ink);
+    }
+
+    .my-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      padding: 14px 46px 14px 16px;
+    }
+
+    .theme-lavender { background: #efe7fa; color: #3c2a54; }
+    .theme-mint     { background: var(--mint); color: var(--mint-ink); }
+    .theme-peach    { background: var(--peach); color: var(--peach-ink); }
+    .theme-sky      { background: var(--sky); color: var(--sky-ink); }
+    .theme-rose     { background: var(--rose); color: var(--rose-ink); }
+    .theme-lemon    { background: var(--lemon); color: var(--lemon-ink); }
+
+    .my-card-issuer { font-size: 11.5px; font-weight: 700; opacity: 0.78; }
+    .my-card-name { font-size: 16px; font-weight: 800; margin: 2px 0 5px; }
+    .my-card-benefits { font-size: 12.5px; margin: 0; line-height: 1.45; }
+
+    .delete-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.82);
+      color: #4a4452;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .form-grid { display: grid; gap: 10px; }
+    .form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .backup-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .helper { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+    .status-msg { font-size: 12.5px; color: var(--mint-ink); font-weight: 700; min-height: 18px; margin-top: 6px; }
+
+    @media (max-width: 440px) {
+      .search-grid, .form-two, .backup-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="badge">✨ 파스텔 카드 비서 v2</div>
+      <h1>어디서 결제할까요?</h1>
+      <p class="subtitle">키워드 드롭다운·태그 선택과 우선순위 매칭으로 오탐 없이 카드를 비교해요.</p>
+    </header>
+
+    <!-- 1. 사용처 비교 -->
+    <section class="card-panel">
+      <h2 class="panel-title">사용처 혜택 비교</h2>
+      <div class="search-grid">
+        <input id="merchantInput" type="text" placeholder="예: 메가커피, 투썸, 올리브영" autocomplete="off" />
+        <select id="keywordSelect" aria-label="키워드 분류 선택">
+          <option value="">키워드 선택</option>
+          <option value="카페">카페</option>
+          <option value="편의점">편의점</option>
+          <option value="배달">배달</option>
+          <option value="대중교통">대중교통</option>
+          <option value="쇼핑">쇼핑</option>
+          <option value="마트">마트</option>
+          <option value="주유">주유</option>
+          <option value="CJ계열">CJ계열</option>
+        </select>
+        <input id="amountInput" type="number" min="0" step="1000" placeholder="금액(원)" />
+      </div>
+
+      <div class="chips" id="quickChips">
+        <button class="chip" type="button" data-kw="카페">☕ 카페</button>
+        <button class="chip" type="button" data-kw="편의점">🏪 편의점</button>
+        <button class="chip" type="button" data-kw="배달">🛵 배달</button>
+        <button class="chip" type="button" data-kw="대중교통">🚇 교통</button>
+        <button class="chip" type="button" data-kw="쇼핑">🛍️ 쇼핑</button>
+        <button class="chip" type="button" data-kw="마트">🛒 마트</button>
+        <button class="chip" type="button" data-kw="주유">⛽ 주유</button>
+        <button class="chip" type="button" data-kw="CJ계열">🎁 CJ계열</button>
+      </div>
+      <div id="recommendationArea"></div>
+    </section>
+
+    <!-- 2. 나의 카드 추가하기 -->
+    <section class="card-panel">
+      <h2 class="panel-title">나의 카드 추가하기</h2>
+      <form id="addCardForm" class="form-grid">
+        <div class="form-two">
+          <input id="cardName" type="text" placeholder="카드 이름" required />
+          <input id="cardIssuer" type="text" placeholder="카드사 (예: 신한, 현대)" required />
+        </div>
+        <div class="form-two">
+          <select id="cardTheme">
+            <option value="theme-lavender">파스텔 라벤더</option>
+            <option value="theme-mint">파스텔 민트</option>
+            <option value="theme-peach">파스텔 피치</option>
+            <option value="theme-sky">파스텔 스카이</option>
+            <option value="theme-rose">파스텔 로즈</option>
+            <option value="theme-lemon">파스텔 레몬</option>
+          </select>
+          <input id="cardMinSpend" type="text" placeholder="전월실적 메모 (예: 30만원)" />
+        </div>
+
+        <div class="chips" id="benefitTagInserter" style="margin-bottom: 0;">
+          <button class="chip" type="button" data-snippet="카페 20%">+ 카페 20%</button>
+          <button class="chip" type="button" data-snippet="편의점 10%">+ 편의점 10%</button>
+          <button class="chip" type="button" data-snippet="대중교통 15%">+ 교통 15%</button>
+          <button class="chip" type="button" data-snippet="CJ계열 10%">+ CJ계열 10%</button>
+          <button class="chip" type="button" data-snippet="기본 0.5%">+ 기본 0.5%</button>
+        </div>
+
+        <textarea
+          id="cardBenefits"
+          rows="2"
+          placeholder="예: 카페 20%, 메가커피 25%, CJ계열 10%, 기본 0.5%"
+          required
+        ></textarea>
+        <button class="btn btn-primary" type="submit">+ 나의 카드 추가하기</button>
+      </form>
+    </section>
+
+    <!-- 3. 보유 카드 목록 -->
+    <section class="card-panel">
+      <div class="panel-title">
+        <span>보유 카드 (<span id="cardCount">0</span>)</span>
+        <button class="btn-ghost" id="resetBtn" type="button">기본 카드 복원</button>
+      </div>
+      <div id="myCardList" class="my-card-list"></div>
+    </section>
+
+    <!-- 4. 기기 이동용 백업 / 복원 -->
+    <section class="card-panel">
+      <h2 class="panel-title">백업 / 복원 (기기 변경용)</h2>
+      <div class="backup-actions">
+        <button class="btn btn-soft" type="button" id="copyJsonBtn">JSON 복사</button>
+        <button class="btn btn-soft" type="button" id="downloadJsonBtn">파일 저장</button>
+        <button class="btn btn-soft" type="button" id="importJsonBtn">가져오기</button>
+      </div>
+      <textarea id="jsonIoArea" rows="3" placeholder="여기에 백업 JSON이 표시되거나, 새 기기에서 붙여넣고 '가져오기'를 누르세요."></textarea>
+      <p class="helper">민감정보 보호를 위해 카드번호는 저장하지 않고 카드명·혜택 규칙만 백업합니다.</p>
+      <div class="status-msg" id="backupStatus"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "pastel_card_picker_v2";
+
+    const DEFAULT_CARDS = [
+      {
+        id: "c1",
+        name: "카페라떼 플러스",
+        issuer: "신한",
+        theme: "theme-peach",
+        minSpend: "30만원",
+        benefitsText: "카페 20%, 메가커피 25%, 배달 10%, 기본 0.5%"
+      },
+      {
+        id: "c2",
+        name: "민트 출퇴근 카드",
+        issuer: "KB국민",
+        theme: "theme-mint",
+        minSpend: "40만원",
+        benefitsText: "대중교통 15%, 편의점 10%, 주유 5%, 기본 0.5%"
+      },
+      {
+        id: "c3",
+        name: "라벤더 라이프핏",
+        issuer: "현대",
+        theme: "theme-lavender",
+        minSpend: "30만원",
+        benefitsText: "CJ계열 15%, 쇼핑 12%, 마트 10%, 기본 1%"
+      }
+    ];
+
+    // 오탐 방지: 메가커피·투썸은 카페/커피에만 속하고 CJ계열과 분리
+    const KEYWORD_GROUPS = {
+      카페: ["카페", "커피", "스타벅스", "메가커피", "투썸", "투썸플레이스", "컴포즈", "이디야", "베이커리"],
+      편의점: ["편의점", "cu", "gs25", "세븐일레븐", "이마트24"],
+      배달: ["배달", "배민", "배달의민족", "쿠팡이츠", "요기요"],
+      대중교통: ["대중교통", "교통", "지하철", "버스", "택시"],
+      쇼핑: ["쇼핑", "쿠팡", "네이버페이", "백화점", "무신사", "온라인"],
+      마트: ["마트", "이마트", "롯데마트", "홈플러스", "코스트코"],
+      주유: ["주유", "주유소", "기름", "sk에너지", "gs칼텍스", "s-oil"],
+      CJ계열: ["cj계열", "cj", "cjone", "cj one", "뚜레쥬르", "빕스", "vips", "계절밥상", "올리브영"]
+    };
+
+    const SHORT_EXACT_TOKENS = new Set(["cj", "cu", "gs", "vips", "sk"]);
+
+    let cards = loadCards();
+
+    function normalizeCompact(s) {
+      return String(s || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function isKeywordMatch(queryCompact, keyCompact) {
+      if (!queryCompact || !keyCompact) return false;
+      if (SHORT_EXACT_TOKENS.has(keyCompact) || keyCompact.length <= 2) {
+        return queryCompact === keyCompact;
+      }
+      return queryCompact.includes(keyCompact) || keyCompact.includes(queryCompact);
+    }
+
+    function resolveQuery(inputText, selectedKeyword) {
+      const rawText = inputText.trim();
+      const qCompact = normalizeCompact(rawText);
+
+      // 1단계: 정확 브랜드/가맹점 일치 확인
+      let exactBrand = "";
+      const detectedGroups = new Set();
+
+      if (selectedKeyword && KEYWORD_GROUPS[selectedKeyword]) {
+        detectedGroups.add(selectedKeyword);
+      }
+
+      for (const [group, words] of Object.entries(KEYWORD_GROUPS)) {
+        for (const w of words) {
+          const wCompact = normalizeCompact(w);
+          if (qCompact && (qCompact === wCompact || (!SHORT_EXACT_TOKENS.has(wCompact) && wCompact.length > 2 && qCompact.includes(wCompact)))) {
+            detectedGroups.add(group);
+            if (!["카페", "편의점", "배달", "대중교통", "쇼핑", "마트", "주유", "CJ계열", "교통"].includes(w)) {
+              exactBrand = w;
+            }
+          }
+        }
+      }
+
+      return {
+        displayLabel: rawText || selectedKeyword || "",
+        qCompact,
+        exactBrand: normalizeCompact(exactBrand),
+        groups: [...detectedGroups]
+      };
+    }
+
+    function parseBenefits(text) {
+      return String(text || "")
+        .split(",")
+        .map((part) => part.trim())
+        .map((part) => {
+          const m = part.match(/(.+?)\s*([0-9]+(?:\.[0-9]+)?)\s*%/);
+          if (!m) return null;
+          const kw = m[1].trim();
+          return { kw, kwCompact: normalizeCompact(kw), rate: parseFloat(m[2]) };
+        })
+        .filter(Boolean);
+    }
+
+    // 우선순위: 1) 정확 브랜드 -> 2) 카테고리 키워드 -> 3) 기본/전가맹점
+    function scoreCard(card, resolved) {
+      const benefits = parseBenefits(card.benefitsText);
+      if (!resolved.displayLabel) {
+        const maxRate = benefits.reduce((m, b) => Math.max(m, b.rate), 0);
+        return { card, tier: 0, rate: maxRate, reason: "사용처 또는 키워드를 선택해 주세요" };
+      }
+
+      let best = { tier: 0, rate: 0, reason: "해당 혜택 없음" };
+
+      for (const b of benefits) {
+        const isDefault = b.kwCompact.includes("기본") || b.kwCompact.includes("전가맹점");
+
+        // Tier 3: 정확 브랜드 매칭
+        if (resolved.exactBrand && isKeywordMatch(resolved.exactBrand, b.kwCompact)) {
+          if (3 > best.tier || (3 === best.tier && b.rate > best.rate)) {
+            best = { tier: 3, rate: b.rate, reason: `브랜드 매칭 (${b.kw})` };
+          }
+          continue;
+        }
+
+        // Tier 2: 키워드 그룹 매칭
+        const groupHit = resolved.groups.some((g) => {
+          const words = KEYWORD_GROUPS[g] || [g];
+          return isKeywordMatch(b.kwCompact, normalizeCompact(g)) || words.some((w) => isKeywordMatch(b.kwCompact, normalizeCompact(w)));
+        });
+        if (groupHit) {
+          if (2 > best.tier || (2 === best.tier && b.rate > best.rate)) {
+            best = { tier: 2, rate: b.rate, reason: `키워드 매칭 (${b.kw})` };
+          }
+          continue;
+        }
+
+        // Tier 1: 기본 혜택
+        if (isDefault && 1 > best.tier) {
+          best = { tier: 1, rate: b.rate, reason: `기본 혜택 (${b.kw})` };
+        }
+      }
+
+      return { card, ...best };
+    }
+
+    function loadCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_CARDS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_CARDS];
+      } catch {
+        return [...DEFAULT_CARDS];
+      }
+    }
+
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function renderRecommendation() {
+      const merchant = document.getElementById("merchantInput").value;
+      const selectedKw = document.getElementById("keywordSelect").value;
+      const amount = Number(document.getElementById("amountInput").value) || 0;
+      const area = document.getElementById("recommendationArea");
+
+      if (!cards.length) {
+        area.innerHTML = `<div class="result-sub">등록된 카드가 없어요.</div>`;
+        return;
+      }
+
+      const resolved = resolveQuery(merchant, selectedKw);
+      const ranked = cards
+        .map((c) => scoreCard(c, resolved))
+        .sort((a, b) => (b.tier - a.tier) || (b.rate - a.rate));
+
+      const top = ranked[0];
+      const saving = amount > 0 ? Math.round((amount * top.rate) / 100) : null;
+
+      const banner = resolved.displayLabel
+        ? `
+          <div class="best-banner">
+            <div class="best-label">🏆 가장 좋은 혜택 카드</div>
+            <div class="best-name">${escapeHtml(top.card.name)} (${top.rate}%)</div>
+            <p class="best-desc">
+              <strong>${escapeHtml(resolved.displayLabel)}</strong> · ${escapeHtml(top.reason)}
+              ${saving !== null ? ` · 예상 혜택 약 <strong>${saving.toLocaleString()}원</strong>` : ""}
+            </p>
+          </div>
+        `
+        : "";
+
+      const rows = ranked
+        .map((item, i) => {
+          const itemSaving = amount > 0 ? Math.round((amount * item.rate) / 100) : null;
+          return `
+            <div class="result-item ${i === 0 && resolved.displayLabel ? "top" : ""}">
+              <div>
+                <p class="result-title">${i + 1}. ${escapeHtml(item.card.name)} <span style="color:var(--muted);font-weight:500;">(${escapeHtml(item.card.issuer)})</span></p>
+                <p class="result-sub">${escapeHtml(item.reason)}${itemSaving !== null ? ` · 약 ${itemSaving.toLocaleString()}원` : ""}</p>
+              </div>
+              <div class="rate-pill">${item.rate}%</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      area.innerHTML = `${banner}<div class="result-list">${rows}</div>`;
+    }
+
+    function renderMyCards() {
+      const list = document.getElementById("myCardList");
+      document.getElementById("cardCount").textContent = cards.length;
+      if (!cards.length) {
+        list.innerHTML = `<div class="result-sub">카드가 비어 있어요. 위에서 추가해 주세요.</div>`;
+        return;
+      }
+      list.innerHTML = cards
+        .map(
+          (card) => `
+            <article class="my-card ${escapeHtml(card.theme || "theme-lavender")}">
+              <button class="delete-btn" type="button" aria-label="${escapeHtml(card.name)} 삭제" onclick="deleteCard('${card.id}')">×</button>
+              <div class="my-card-issuer">${escapeHtml(card.issuer)}${card.minSpend ? ` · 전월실적 ${escapeHtml(card.minSpend)}` : ""}</div>
+              <div class="my-card-name">${escapeHtml(card.name)}</div>
+              <p class="my-card-benefits">${escapeHtml(card.benefitsText)}</p>
+            </article>
+          `
+        )
+        .join("");
+    }
+
+    function deleteCard(id) {
+      cards = cards.filter((c) => c.id !== id);
+      saveCards();
+      renderMyCards();
+      renderRecommendation();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setBackupStatus(msg) {
+      document.getElementById("backupStatus").textContent = msg;
+    }
+
+    // 이벤트
+    document.getElementById("merchantInput").addEventListener("input", renderRecommendation);
+    document.getElementById("keywordSelect").addEventListener("change", (e) => {
+      const kw = e.target.value;
+      document.querySelectorAll("#quickChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.kw === kw));
+      renderRecommendation();
+    });
+    document.getElementById("amountInput").addEventListener("input", renderRecommendation);
+
+    document.querySelectorAll("#quickChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const kw = chip.dataset.kw;
+        document.getElementById("keywordSelect").value = kw;
+        document.getElementById("merchantInput").value = kw;
+        document.querySelectorAll("#quickChips .chip").forEach((c) => c.classList.toggle("active", c === chip));
+        renderRecommendation();
+      });
+    });
+
+    document.querySelectorAll("#benefitTagInserter .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const area = document.getElementById("cardBenefits");
+        const cur = area.value.trim();
+        area.value = cur ? `${cur}, ${chip.dataset.snippet}` : chip.dataset.snippet;
+      });
+    });
+
+    document.getElementById("addCardForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("cardName").value.trim();
+      const issuer = document.getElementById("cardIssuer").value.trim();
+      const theme = document.getElementById("cardTheme").value;
+      const minSpend = document.getElementById("cardMinSpend").value.trim();
+      const benefitsText = document.getElementById("cardBenefits").value.trim();
+      if (!name || !issuer || !benefitsText) return;
+      cards.unshift({ id: "c_" + Date.now(), name, issuer, theme, minSpend, benefitsText });
+      saveCards();
+      e.target.reset();
+      renderMyCards();
+      renderRecommendation();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      cards = [...DEFAULT_CARDS];
+      saveCards();
+      renderMyCards();
+      renderRecommendation();
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      const json = JSON.stringify(cards, null, 2);
+      document.getElementById("jsonIoArea").value = json;
+      try {
+        await navigator.clipboard.writeText(json);
+        setBackupStatus("클립보드에 백업 JSON을 복사했어요.");
+      } catch {
+        setBackupStatus("텍스트 박스에 JSON을 표시했어요. 직접 복사해 주세요.");
+      }
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my-cards-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setBackupStatus("my-cards-backup.json 파일을 저장했어요.");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      try {
+        const raw = document.getElementById("jsonIoArea").value.trim();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("배열 아님");
+        cards = parsed.filter((c) => c && c.name && c.benefitsText);
+        saveCards();
+        renderMyCards();
+        renderRecommendation();
+        setBackupStatus(`카드 ${cards.length}개를 복원했어요.`);
+      } catch {
+        setBackupStatus("올바른 카드 JSON 형식이 아니에요.");
+      }
+    });
+
+    renderMyCards();
+    renderRecommendation();
+  </script>
+</body>
+</html>
